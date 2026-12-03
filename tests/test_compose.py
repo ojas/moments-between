@@ -40,5 +40,5 @@ class ComposerTests(unittest.TestCase):
                 self.assertEqual(c["source_range"]["duration"]["value"], 90)
                 self.assertEqual(c["source_range"]["duration"]["rate"], 30)
             ref = picture["media_references"][picture["active_media_reference_key"]]
-            self.assertEqual(ref["target_url"], video.as_uri())
+            self.assertEqual(ref["target_url"], video.resolve().as_uri())
             self.assertEqual(ref["available_range"]["duration"]["value"], 120)
