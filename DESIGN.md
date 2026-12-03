@@ -23,6 +23,10 @@ The composer is a compiler: assets are inputs, configuration is creative intent,
 
 The initial three-second cadence is a hypothesis, not a measured property of the recording. Use local audio analysis (e.g. librosa beat tracking) to propose beats, group them into phrases, then audition and refine cue points. Beat detection is not phrase or chord-change detection. Store reusable song-specific cue sheets locally; vary cuts by phrase and hold especially compelling shots across multiple phrases. The actual soundtrack was not available during initialization.
 
+## Next
+
+Beat detection is the next development priority (NYI). See [musical timing](docs/timing.md). The [rolling triptych](docs/triptych.md) is NYI; preserve native playback speed and allow separate Reel and landscape durations and cue grouping.
+
 ## Later, only when useful
 
 1. Normalize capture timestamps and support richer manifests: tags, ratings, preferred in/out, location when explicitly desired; contact sheets and optional local visual analysis.
