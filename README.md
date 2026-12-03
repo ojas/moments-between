@@ -2,6 +2,10 @@
 
 A local-first creative instrument for assembling short observational films. Automate the assembly; retain the authorship.
 
+## User documentation
+
+See [docs/README.md](docs/README.md) for workflow, configuration and reports, color and delivery, musical timing, and the rolling triptych (NYI).
+
 ## Quick start (macOS)
 
 ```sh
