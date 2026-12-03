@@ -8,7 +8,7 @@ music:
   file: music/My Sweet Lord.mp3
   start: 0
 composition:
-  duration: 60
+  duration: 60  # seconds | music | media
   sequence: chronological
   seed: 42
   cuts:

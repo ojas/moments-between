@@ -2,7 +2,7 @@ import unittest
 import json
 import tempfile
 from pathlib import Path
-from compose import boundaries, plan, write_otio
+from compose import boundaries, plan, write_otio, resolve_plan, composition_report
 
 class ComposerTests(unittest.TestCase):
     def test_default(self):
@@ -42,3 +42,30 @@ class ComposerTests(unittest.TestCase):
             ref = picture["media_references"][picture["active_media_reference_key"]]
             self.assertEqual(ref["target_url"], video.resolve().as_uri())
             self.assertEqual(ref["available_range"]["duration"]["value"], 120)
+
+    def test_duration_modes(self):
+        assets=[dict(file=str(i), duration=4, captured=str(i)) for i in range(3)]
+        options=dict(duration='music', cuts=dict(interval=3))
+        cuts, shots=resolve_plan(assets, 250, 30, 30, options)
+        self.assertEqual(cuts, [0,90,180,220])
+        self.assertEqual(sum(s['frames'] for s in shots),220)
+        with self.assertRaises(ValueError):
+            resolve_plan(assets, 600, 0, 30, options)
+        options['duration']='media'
+        cuts, shots=resolve_plan(assets,600,0,30,options)
+        self.assertEqual(cuts,[0,90,180,270])
+        self.assertEqual(len(shots),3)
+
+    def test_report(self):
+        assets=[dict(file='a',duration=4),dict(file='b',duration=1),dict(file='c',duration=8)]
+        shots=[dict(file='a',frames=90)]
+        report=composition_report(assets,assets[:2],shots,[0,90],300,30,30)
+        self.assertEqual(report['media']['source_seconds'],13)
+        self.assertEqual(report['media']['picture_seconds'],3)
+        self.assertEqual(report['music']['unused_after_start_seconds'],6)
+        self.assertEqual([d['reason'] for d in report['media']['dropped']],['too_short','orientation'])
+
+    def test_variable_slots_chronological(self):
+        assets=[dict(file='a',duration=1,captured='1'),dict(file='b',duration=3,captured='2')]
+        shots=plan(assets,[0,30,120],30,dict(seed=42))
+        self.assertEqual([s['file'] for s in shots],['a','b'])

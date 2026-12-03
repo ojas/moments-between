@@ -16,6 +16,7 @@ The composer is a compiler: assets are inputs, configuration is creative intent,
 - Select sufficient footage for each slot, seeded and without replacement by default; center trim at native playback speed.
 - Quantize cuts to the target timeline frame grid, use hard cuts and an independent soundtrack track.
 - Export an editable timeline, not a flattened movie. Review and render manually in Resolve.
+- Explicit numeric, music-length and media-capacity duration modes; local composition reports expose unused assets and soundtrack coverage for iterative tuning.
 - Explicit errors for insufficient media and soundtrack length. Media files remain untouched.
 
 ## Musical timing
