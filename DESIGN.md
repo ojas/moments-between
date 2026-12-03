@@ -25,12 +25,12 @@ The initial three-second cadence is a hypothesis, not a measured property of the
 
 ## Next
 
-Beat detection is the next development priority (NYI). See [musical timing](docs/timing.md). The [rolling triptych](docs/triptych.md) is NYI; preserve native playback speed and allow separate Reel and landscape durations and cue grouping.
+Optional beat detection is implemented in analyze.py; verify the soundtrack by ear. Automatic downbeat and variable-tempo analysis are NYI. See [musical timing](docs/timing.md). The [rolling triptych](docs/triptych.md) is NYI; preserve native playback speed and allow separate Reel and landscape durations and cue grouping.
 
 ## Later, only when useful
 
 1. Normalize capture timestamps and support richer manifests: tags, ratings, preferred in/out, location when explicitly desired; contact sheets and optional local visual analysis.
-2. Optional beat-analysis CLI; manually curated cues remain authoritative.
+2. Refine beat-analysis diagnostics, downbeat detection and variable-tempo support (NYI); manually curated cues remain authoritative.
 3. Optional Resolve Python adapter for timeline creation, markers and render jobs; external scripting may require Studio. Consult installed API docs and test the installed version.
 4. Optional FFmpeg headless preview/render backend, including source orientation, aspect, audio and color handling.
 5. Spatial composition for landscape virtual video collages: multiple simultaneous clips, layout and temporal constraints; YouTube output is a separate target.

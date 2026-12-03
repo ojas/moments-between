@@ -46,6 +46,10 @@ Use `--report-only` to iterate on YAML without exporting a new timeline:
 python compose.py compositions/november.local.yaml --report-only
 ```
 
+## Beat-driven cuts
+
+Optional local analysis: `pip install -r requirements-analysis.txt`, then `python analyze.py music/my-sweet-lord.wav --start-bpm 80 --beats-per-cut 4`. Point `cuts.cues` at the generated cue file. See [musical timing](docs/timing.md) for phase, offset, tempo overrides and reuse.
+
 ## Development
 
 ```sh

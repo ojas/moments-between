@@ -15,7 +15,7 @@ See [example.yaml](../compositions/example.yaml) for the supported configuration
 | composition.seed | Repeatable random decisions |
 | composition.cuts.interval | Positive seconds between cuts |
 | composition.cuts.offset | Shift the periodic grid relative to the timeline |
-| composition.cuts.cues | Optional JSON array of absolute soundtrack seconds; replaces periodic grid |
+| composition.cuts.cues | Optional JSON array of absolute soundtrack seconds; replaces periodic grid (including offset). Generate via analyze.py; see [musical timing](timing.md) |
 | composition.clips.selection | random or first; selects sources independently of sequence |
 | composition.clips.trim | center, start, random |
 | composition.clips.allow_repeat | false by default; media mode always prohibits repeats |

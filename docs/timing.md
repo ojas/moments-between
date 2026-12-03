@@ -1,8 +1,40 @@
 # Musical timing
 
-## Today: fixed intervals and manual cues
+## Fixed intervals and cue sheets
 
-The compiler supports cuts.interval (seconds), cuts.offset, and cuts.cues (a local JSON list of absolute soundtrack timestamps). The cue list replaces the periodic grid; music.start is subtracted to locate cues within the excerpt. The beginning and end are always boundaries, quantized to the target frame rate.
+The compiler supports cuts.interval (seconds), cuts.offset, and cuts.cues (a local JSON list of absolute soundtrack timestamps). The cue list replaces the periodic grid; music.start is subtracted to locate cues within the excerpt. The beginning and end are always boundaries, quantized to the target frame rate. The YAML offset only affects fixed intervals; shift beat-derived cues in the analyzer instead.
+
+## Analyze a soundtrack
+
+Beat analysis is optional and local. The composer still only requires PyYAML. Install the optional analysis stack in the existing virtual environment if supported, or in a separate environment (Python 3.12 is a fallback if binary dependencies fail on Python 3.14).
+
+~~~sh
+pip install -r requirements-analysis.txt
+python analyze.py music/my-sweet-lord.wav --start-bpm 80 --beats-per-cut 4
+~~~
+
+The analyzer decodes audio with FFmpeg, uses librosa's onset-based beat tracker, and writes:
+
+- music/my-sweet-lord.beats.json: raw beat timestamps, detector/version, parameters, duration and timing diagnostics.
+- music/my-sweet-lord.cues.json: plain array of absolute soundtrack seconds ready for compose.py.
+
+The console reports estimated or forced BPM, median interval tempo, min/median/max beat spacing, first and last cues, grouping and median cut interval, with warnings for irregular spacing or untracked ends. These are diagnostics, not calibrated confidence scores. Tempo is globally estimated by default; variable-tempo tracking and automatic downbeat/phrase detection are NYI. Always audition alignment.
+
+The observed cadence in My Sweet Lord (Ultra Extended Mix) is approximately three seconds; four beats per cut implies 80 BPM, or eight beats at 160 BPM. Neither has been measured against the actual file yet. Use --start-bpm as a hint, --bpm to force a tempo if the tracker locks onto the wrong metrical level. Compare output by ear. The detector does not identify bar starts.
+
+## Refine without reanalysis
+
+~~~sh
+python analyze.py --from-beats music/my-sweet-lord.beats.json \
+  --beats-per-cut 4 --phase 1 --offset -0.05 \
+  --output-prefix music/my-sweet-lord-phase1
+~~~
+
+Phase is a zero-based beat index within the group (0–3 for four beats). Positive offset moves cues later, negative earlier. The analyzer does not invent beats before or after tracked events. Cues outside the soundtrack are discarded. The composer independently adds start/end boundaries; if the intro/outro is untracked it may create long slots. Add manual cues or choose a shorter excerpt where needed.
+
+Regrouping writes only the cue file, leaving raw beats intact. Existing JSON is protected unless --force is supplied. For curated cues prefer a distinct filename, e.g. music/my-sweet-lord-curated.cues.json.
+
+## Compose
 
 ~~~yaml
 composition:
@@ -10,24 +42,14 @@ composition:
   cuts:
     interval: 3.0
     offset: 0
-    cues: music/cues.json
+    cues: music/my-sweet-lord.cues.json
 ~~~
 
-~~~json
-[0, 3.08, 6.17, 9.24]
+~~~sh
+python compose.py compositions/november.local.yaml --report-only
+python compose.py compositions/november.local.yaml
 ~~~
 
-Illustrative only; supply all intended cues across the excerpt. The observed transition cadence in My Sweet Lord (Ultra Extended Mix) is approximately three seconds; the working hypothesis is four beats per cut. At exactly four beats in three seconds, tempo would be 80 BPM (or 160 BPM with a half-time interpretation). Neither tempo nor beat phase has been measured on the actual local file.
+Compare cue-based and fixed-interval timelines in Resolve. Use separate Reel and triptych configurations; each may have distinct grouping, duration and music excerpt. In the rolling triptych (NYI), one panel is replaced per musical cue, with dwell spanning N cue intervals.
 
-## Next: beat detection (NYI)
-
-Priority: derive musical timing before building the triptych scheduler. Analyze the actual soundtrack locally, not a web BPM estimate for a different recording or mix.
-
-1. Decode audio (FFmpeg if needed) and estimate onset strength, tempo and beat timestamps; evaluate librosa as an optional analysis dependency, separate from the lean composer.
-2. Inspect tempo stability, half/double-tempo ambiguity, intro sections and confidence; listen against proposed markers. Beat detection is not downbeat, meter, chord-change or phrase detection.
-3. Group beats into cuts (initial hypothesis: every four beats), with selectable grouping phase and optional offset. Retain exact detected timestamps rather than accumulate a rounded fixed interval.
-4. Emit local beat and cue JSON, plus a simple diagnostic summary (estimated BPM, beat intervals, first/last cue, count, warnings). Keep raw detected beats separate from curated cuts. Allow hand corrections and reuse the cue sheet.
-5. Feed the existing cuts.cues interface; compare fixed and detected cuts in Resolve. Test short excerpts, intros, variable tempo, and frame rounding; confirm that cues align by ear.
-6. For triptych, one panel replacement per selected musical cue, with dwell spanning N cue intervals. For Reels, every selected cue can replace the entire picture. Grouping and duration may differ per output.
-
-Proposed analysis CLI and options are NYI. Do not add a required compiled dependency to compose.py or assume Python 3.14 support for an optional analysis stack without verification. Prefer a separate opt-in analysis environment if necessary. No recording or actual beat results are committed.
+No audio is uploaded or committed. Actual song analysis and Resolve alignment require local audition.
