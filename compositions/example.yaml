@@ -1,0 +1,25 @@
+title: Moments Between
+edition: '2026-11'
+source:
+  directory: media
+  pattern: '**/*.MOV'
+  orientation: portrait
+music:
+  file: music/My Sweet Lord.mp3
+  start: 0
+composition:
+  duration: 60
+  sequence: chronological
+  seed: 42
+  cuts:
+    interval: 3.0
+    offset: 0
+    # cues: music/cues.json  # optional array of soundtrack-relative seconds
+  clips:
+    selection: random
+    trim: center
+    allow_repeat: false
+output:
+  width: 1080
+  height: 1920
+  fps: 30
