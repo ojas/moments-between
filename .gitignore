@@ -1,0 +1,16 @@
+/media/*
+!/media/.gitkeep
+/music/*
+!/music/.gitkeep
+/output/*
+!/output/.gitkeep
+.venv/
+__pycache__/
+.DS_Store
+*.local.yaml
+*.MOV
+*.mov
+*.mp4
+*.mp3
+*.wav
+*.m4a
