@@ -22,6 +22,8 @@ python compose.py compositions/november.local.yaml
 
 The first command inventories footage; the second generates `output/november.local.otio` and a frame-accurate JSON edit plan. Open DaVinci Resolve, create a project, set timeline resolution to 1080 × 1920 and frame rate to 30 fps **before importing**, then use File > Import > Timeline to import the OTIO file (requires a Resolve version supporting OTIO import). Relink to the original local media if needed. Check vertical framing, source trims, audio sync and color management; render H.264 MP4 from the Deliver page. The OTIO metadata describes output dimensions but is not guaranteed to configure Resolve automatically. Source video audio is omitted; soundtrack is on its own track. No source files are modified.
 
+The exporter writes native OTIO JSON using the Python standard library; the OpenTimelineIO package is not required. This avoids the native binding serialization failures observed on Python 3.14. Resolve import still needs local verification.
+
 ## Configuration
 
 All media paths are relative to repository root. Times are seconds; the edit plan uses integer timeline frames. Default: 60 seconds, twenty three-second hard cuts, random selection without replacement, chronological arrangement, center trim, 30 fps, original playback speed. Change seed to explore a different selection. `selection: first` selects from sorted assets; `sequence: random` shuffles the result; `trim: start|center|random`; `allow_repeat: true` permits reuse. `orientation: any` disables portrait filtering. Adjust the case-sensitive glob if needed. Creation metadata is preferred over export filesystem timestamps; filename is fallback. Mixed timestamp formats/timezones may need normalization for exact chronology.

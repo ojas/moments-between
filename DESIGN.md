@@ -8,7 +8,7 @@ Moments Between is a recurring visual practice: short vertical observations, col
 
 Apple Photos exports + local soundtrack → ffprobe catalog → YAML editorial intent → deterministic selection and timing → JSON edit plan + OpenTimelineIO → Resolve refinement and rendering.
 
-The composer is a compiler: assets are inputs, configuration is creative intent, the edit plan is intermediate representation, and editing/rendering applications are targets. Keep editorial rules independent of any one editor. OTIO is the initial exchange format; no external Resolve scripting or Studio license is needed to generate it. Resolve import compatibility depends on the installed release.
+The composer is a compiler: assets are inputs, configuration is creative intent, the edit plan is intermediate representation, and editing/rendering applications are targets. Keep editorial rules independent of any one editor. OTIO is the initial exchange format, emitted directly using the documented JSON schema (Timeline.1, Stack.1, Track.1, Clip.2 and ExternalReference.1), without compiled OTIO bindings; no external Resolve scripting or Studio license is needed to generate it. Resolve import compatibility depends on the installed release.
 
 ## v0.1
 

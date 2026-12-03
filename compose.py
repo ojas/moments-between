@@ -97,22 +97,36 @@ def plan(assets, cuts, fps, options):
 
 
 def write_otio(path, title, shots, music, music_start, music_duration, fps, width, height):
-    import opentimelineio as otio
-    R = otio.opentime.RationalTime
-    T = otio.opentime.TimeRange
-    timeline = otio.schema.Timeline(name=title)
-    timeline.metadata['moments_between'] = dict(width=width,height=height,fps=fps)
-    video = otio.schema.Track(name='Picture',kind=otio.schema.TrackKind.Video)
-    audio = otio.schema.Track(name='Soundtrack',kind=otio.schema.TrackKind.Audio)
-    timeline.tracks.extend([video,audio])
+    """Write the documented OTIO JSON schema without native Python bindings."""
+    def rational(value):
+        return {"OTIO_SCHEMA": "RationalTime.1", "value": float(value), "rate": float(fps)}
+
+    def time_range(start, duration):
+        return {"OTIO_SCHEMA": "TimeRange.1", "start_time": rational(start),
+                "duration": rational(duration)}
+
+    def item(schema, name, source_range=None):
+        return {"OTIO_SCHEMA": schema, "name": name, "metadata": {},
+                "source_range": source_range, "effects": [], "markers": [],
+                "enabled": True}
+
     def clip(file, start, length, available):
-        return otio.schema.Clip(name=Path(file).name,
-            media_reference=otio.schema.ExternalReference(target_url=Path(file).resolve().as_uri(), available_range=T(R(0,fps),R(available,fps))),
-            source_range=T(R(start,fps),R(length,fps)))
-    for s in shots:
-        video.append(clip(s['file'],s['source_in'],s['frames'],s['source_frames']))
-    audio.append(clip(music,music_start,sum(s['frames'] for s in shots),music_duration))
-    otio.adapters.write_to_file(timeline,str(path))
+        ref = {"OTIO_SCHEMA": "ExternalReference.1", "name": "",
+               "metadata": {}, "available_range": time_range(0, available),
+               "available_image_bounds": None, "target_url": Path(file).resolve().as_uri()}
+        return dict(item("Clip.2", Path(file).name, time_range(start, length)),
+                    media_references={"DEFAULT_MEDIA": ref},
+                    active_media_reference_key="DEFAULT_MEDIA")
+
+    video = dict(item("Track.1", "Picture"), kind="Video", children=[
+        clip(s["file"], s["source_in"], s["frames"], s["source_frames"]) for s in shots])
+    audio = dict(item("Track.1", "Soundtrack"), kind="Audio", children=[
+        clip(music, music_start, sum(s["frames"] for s in shots), music_duration)])
+    timeline = {"OTIO_SCHEMA": "Timeline.1", "name": title,
+                "metadata": {"moments_between": dict(width=width, height=height, fps=fps)},
+                "global_start_time": None,
+                "tracks": dict(item("Stack.1", "tracks"), children=[video, audio])}
+    Path(path).write_text(json.dumps(timeline, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def main():
